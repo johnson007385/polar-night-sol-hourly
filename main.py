@@ -79,6 +79,11 @@ def _buys(state, target):
         state.hello["caps"]["max_weight_bps"] / 10000.0,
         MAX_EXPOSURE / len(target),
     )
+    # Invariant guard (no behaviour change): the equal-weight plan must stay
+    # inside the harness per-symbol cap and the total exposure cap.
+    assert len(target) <= TOP_K
+    assert weight <= state.hello["caps"]["max_weight_bps"] / 10000.0 + 1e-12
+    assert weight * len(target) <= MAX_EXPOSURE + 1e-12
     min_notional = int(state.hello["fees"]["min_notional_quote_units"])
     orders = []
     cash = state.cash
